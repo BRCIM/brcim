@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brigada de Contrainteligencia Militar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white:   #ffffff;
+    --cream:   #faf8f4;
+    --cream2:  #f4f1eb;
+    --cream3:  #ede9e0;
+    --line:    #ddd8cc;
+    --gold:    #9a7c3a;
+    --navy:    #1b2a40;
+    --navy2:   #243450;
+    --text:    #1e1e1e;
+    --text-md: #444;
+    --text-lt: #888;
+    --red:     #7a1c1c;
+    --sw: 240px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    height: 72px;
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .h-accent {
+    width: 4px;
+    height: 36px;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .h-text { flex: 1; }
+  .h-eyebrow {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .h-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+  .h-right { display: flex; align-items: center; gap: 18px; }
+  .h-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--red);
+    padding: 4px 12px;
+  }
+  #live-clock {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-lt);
+    letter-spacing: 1px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; flex: 1; }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: var(--sw);
+    background: var(--white);
+    border-right: 1px solid var(--line);
+    flex-shrink: 0;
+    position: sticky;
+    top: 72px;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
+    padding: 24px 0 40px;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-section-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    padding: 0 22px 10px;
+    border-bottom: 1px solid var(--cream3);
+    margin-bottom: 6px;
+  }
+  aside nav a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 22px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-md);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  aside nav a:hover { background: var(--cream2); color: var(--navy); }
+  aside nav a.active {
+    background: var(--cream2);
+    color: var(--navy);
+    border-left-color: var(--gold);
+    font-weight: 700;
+  }
+  aside nav a svg { width: 15px; height: 15px; opacity: 0.5; flex-shrink: 0; }
+  aside nav a.active svg { opacity: 1; }
+  .nav-sep { height: 1px; background: var(--cream3); margin: 8px 18px; }
+
+  /* ── MAIN ── */
+  main { flex: 1; padding: 34px 40px; overflow-y: auto; background: var(--cream); }
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+  /* ── PAGE HEADER ── */
+  .pg-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 26px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--cream3);
+  }
+  .pg-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .pg-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--navy); }
+  .pg-count { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--text-lt); text-transform: uppercase; }
+
+  /* ── SEND FORM (only on home) ── */
+  .send-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--navy);
+    padding: 28px 32px 24px;
+    margin-bottom: 32px;
+  }
+  .send-card-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--cream3);
+  }
+  .send-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    margin-bottom: 20px;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field.full { grid-column: 1 / -1; }
+  .f-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-lt);
+  }
+  .f-input, .f-select {
+    border: 1px solid var(--line);
+    background: var(--cream);
+    padding: 10px 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    letter-spacing: 0.3px;
+  }
+  .f-input:focus, .f-select:focus { border-color: var(--gold); background: var(--white); }
+  .f-input::placeholder { color: #bbb; font-weight: 400; }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--text-lt);
+    pointer-events: none;
+  }
+  .drop-zone {
+    border: 1.5px dashed var(--line);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--cream);
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--gold); background: var(--cream2); }
+  .drop-zone input[type=file] { display: none; }
+  .drop-zone-text { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-lt); margin-bottom: 6px; }
+  .drop-zone-hint { font-size: 10px; color: #bbb; font-weight: 500; }
+  #selected-filename {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    min-height: 16px;
+  }
+  .send-actions { display: flex; align-items: center; gap: 16px; }
+  .btn-send {
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    padding: 12px 32px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-send:hover { background: var(--navy2); }
+  .send-hint { font-size: 11px; color: var(--text-lt); letter-spacing: 0.5px; }
+
+  /* ── SEC LABEL ── */
+  .sec-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    margin-bottom: 14px;
+  }
+
+  /* ── TABLE ── */
+  .files-table { width: 100%; border-collapse: collapse; background: var(--white); border: 1px solid var(--line); }
+  .files-table thead tr { background: var(--cream2); border-bottom: 2px solid var(--cream3); }
+  .files-table th {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    padding: 12px 18px;
+    text-align: left;
+  }
+  .files-table tbody tr { border-bottom: 1px solid var(--line); transition: background 0.13s; cursor: pointer; }
+  .files-table tbody tr:last-child { border-bottom: none; }
+  .files-table tbody tr:hover { background: var(--cream2); }
+  .files-table td { padding: 13px 18px; font-size: 14px; font-weight: 500; color: var(--text); vertical-align: middle; }
+  .td-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .td-ext {
+    display: inline-block;
+    background: var(--cream3);
+    color: var(--navy);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 2px 7px;
+    text-transform: uppercase;
+  }
+  .td-date { font-size: 12px; color: var(--text-lt); white-space: nowrap; }
+  .btn-del {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-lt);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 4px 10px;
+    transition: all 0.13s;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .btn-del:hover { color: var(--red); border-color: #e8c8c8; background: #fff5f5; }
+  .empty-row td {
+    text-align: center;
+    padding: 38px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    cursor: default !important;
+  }
+  .empty-row:hover { background: none !important; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 26px;
+    right: 26px;
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 13px 22px;
+    border-left: 4px solid var(--gold);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: all 0.28s;
+    z-index: 999;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.13);
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--cream2); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+
+  /* ── ATTACH TABS ── */
+  .attach-tabs { display: flex; gap: 0; border: 1px solid var(--line); width: fit-content; }
+  .attach-tab {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    background: var(--cream); color: var(--text-lt);
+    border: none; border-right: 1px solid var(--line);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .attach-tab:last-child { border-right: none; }
+  .attach-tab:hover { background: var(--cream2); color: var(--navy); }
+  .attach-tab.active { background: var(--navy); color: var(--white); }
+  .f-link-hint { font-size: 10px; color: var(--text-lt); margin-top: 6px; letter-spacing: 0.5px; }
+
+  /* ── LINK BADGE ── */
+  .td-link-badge {
+    display: inline-block;
+    background: #e8f0fe; color: #1a56bd;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 2px; padding: 2px 7px;
+    text-transform: uppercase;
+  }
+  .td-ext-link { color: #1a56bd; text-decoration: none; font-size: 12px; }
+  .td-ext-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div id="app-wrapper" style="display:none; flex-direction:column; flex:1;">
+<!-- HEADER -->
+<header>
+  <div class="h-accent"></div>
+  <div class="h-text">
+    <div class="h-eyebrow">Fuerzas Militares de Colombia</div>
+    <div class="h-title">Brigada de Contrainteligencia Militar</div>
+  </div>
+  <div class="h-right">
+    <div class="h-badge">Acceso Restringido</div>
+    <div id="live-clock"></div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="nav-section-label">Menu Principal</div>
+    <nav>
+      <a onclick="navigate('inicio')" data-page="inicio" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Inicio
+      </a>
+      <div class="nav-sep"></div>
+      <a onclick="navigate('documentos')" data-page="documentos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Documentos
+      </a>
+      <a onclick="navigate('ingresos')" data-page="ingresos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+        Ingresos
+      </a>
+      <a onclick="navigate('investigaciones')" data-page="investigaciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Investigaciones
+      </a>
+      <div class="nav-sep"></div>
+      <a onclick="navigate('inteligencia')" data-page="inteligencia">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Inteligencia
+      </a>
+      <a onclick="navigate('criminales')" data-page="criminales">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Criminales
+      </a>
+      <a onclick="navigate('enlaces')" data-page="enlaces">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Enlaces
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- ── INICIO ── -->
+    <div id="page-inicio" class="page active">
+      <div class="pg-header">
+        <div>
+          <div class="pg-eyebrow">Panel de Control</div>
+          <div class="pg-title">Envio de Documentos</div>
+        </div>
+      </div>
+
+      <div class="send-card">
+        <div class="send-card-title">Nuevo Documento — Complete todos los campos</div>
+        <div class="send-grid">
+
+          <div class="form-field full">
+            <span class="f-label">Titulo del Documento</span>
+            <input type="text" class="f-input" id="send-titulo" placeholder="Ingrese el titulo oficial del documento...">
+          </div>
+
+          <div class="form-field">
+            <span class="f-label">Carpeta de Destino</span>
+            <div class="select-wrap">
+              <select class="f-select" id="send-destino">
+                <option value="" disabled selected>Seleccione una carpeta...</option>
+                <option value="documentos">Documentos</option>
+                <option value="ingresos">Ingresos</option>
+                <option value="investigaciones">Investigaciones</option>
+                <option value="inteligencia">Inteligencia</option>
+                <option value="criminales">Criminales</option>
+                <option value="enlaces">Enlaces</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field full">
+            <span class="f-label">Tipo de Adjunto</span>
+            <div class="attach-tabs">
+              <button class="attach-tab active" id="tab-file" onclick="switchTab('file')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Subir Archivo
+              </button>
+              <button class="attach-tab" id="tab-link" onclick="switchTab('link')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Enlace Externo
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field full" id="panel-file">
+            <span class="f-label">Archivo</span>
+            <div class="drop-zone" id="main-drop" onclick="document.getElementById('main-file').click()">
+              <input type="file" id="main-file" onchange="onFileSelected()">
+              <div class="drop-zone-text">Arrastre aqui o haga clic</div>
+              <div class="drop-zone-hint">Cualquier formato — PDF, DOCX, JPG, XLSX...</div>
+            </div>
+            <div id="selected-filename"></div>
+          </div>
+
+          <div class="form-field full" id="panel-link" style="display:none;">
+            <span class="f-label">Enlace del Documento</span>
+            <input type="url" class="f-input" id="send-link" placeholder="https://docs.google.com/... o cualquier URL...">
+            <div class="f-link-hint">Compatible con Google Docs, Google Drive, OneDrive, Dropbox u otros enlaces.</div>
+          </div>
+
+        </div>
+        <div class="send-actions">
+          <button class="btn-send" onclick="sendDocument()">Enviar a Carpeta</button>
+          <span class="send-hint">El documento quedara registrado en la carpeta seleccionada.</span>
+        </div>
+      </div>
+
+      <!-- Resumen de carpetas -->
+      <div class="sec-label">Estado de Carpetas</div>
+      <table class="files-table">
+        <thead><tr><th>Carpeta</th><th>Documentos Registrados</th></tr></thead>
+        <tbody id="summary-table"></tbody>
+      </table>
+    </div>
+
+    <!-- ── SECCIONES ── -->
+    <div id="page-documentos" class="page">
+      <div class="pg-header">
+        <div><div class="pg-eyebrow">Archivo Central</div><div class="pg-title">Documentos</div></div>
+        <div class="pg-count" id="count-documentos">0 registros</div>
+      </div>
+      <div class="sec-label">Archivos Registrados</div>
+      <table class="files-table">
+        <thead><tr><th>Titulo</th><th>Tipo</th><th>Fecha de Registro</th><th></th></tr></thead>
+        <tbody id="grid-documentos"></tbody>
+      </table>
+    </div>
+
+    <div id="page-ingresos" class="page">
+      <div class="pg-header">
+        <div><div class="pg-eyebrow">Control Operacional</div><div class="pg-title">Ingresos</div></div>
+        <div class="pg-count" id="count-ingresos">0 registros</div>
+      </div>
+      <div class="sec-label">Registros de Ingreso</div>
+      <table class="files-table">
+        <thead><tr><th>Titulo</th><th>Tipo</th><th>Fecha de Registro</th><th></th></tr></thead>
+        <tbody id="grid-ingresos"></tbody>
+      </table>
+    </div>
+
+    <div id="page-investigaciones" class="page">
+      <div class="pg-header">
+        <div><div class="pg-eyebrow">Unidad de Analisis</div><div class="pg-title">Investigaciones</div></div>
+        <div class="pg-count" id="count-investigaciones">0 registros</div>
+      </div>
+      <div class="sec-label">Expedientes Activos</div>
+      <table class="files-table">
+        <thead><tr><th>Titulo</th><th>Tipo</th><th>Fecha de Registro</th><th></th></tr></thead>
+        <tbody id="grid-investigaciones"></tbody>
+      </table>
+    </div>
+
+    <div id="page-inteligencia" class="page">
+      <div class="pg-header">
+        <div><div class="pg-eyebrow">Seccion de Inteligencia</div><div class="pg-title">Inteligencia</div></div>
+        <div class="pg-count" id="count-inteligencia">0 registros</div>
+      </div>
+      <div class="sec-label">Informes de Inteligencia</div>
+      <table class="files-table">
+        <thead><tr><th>Titulo</th><th>Tipo</th><th>Fecha de Registro</th><th></th></tr></thead>
+        <tbody id="grid-inteligencia"></tbody>
+      </table>
+    </div>
+
+    <div id="page-criminales" class="page">
+      <div class="pg-header">
+        <div><div class="pg-eyebrow">Base de Datos</div><div class="pg-title">Criminales</div></div>
+        <div class="pg-count" id="count-criminales">0 registros</div>
+      </div>
+      <div class="sec-label">Fichas Registradas</div>
+      <table class="files-table">
+        <thead><tr><th>Titulo</th><th>Tipo</th><th>Fecha de Registro</th><th></th></tr></thead>
+        <tbody id="grid-criminales"></tbody>
+      </table>
+    </div>
+
+    <div id="page-enlaces" class="page">
+      <div class="pg-header">
+        <div><div class="pg-eyebrow">Coordinacion Interinstitucional</div><div class="pg-title">Enlaces</div></div>
+        <div class="pg-count" id="count-enlaces">0 registros</div>
+      </div>
+      <div class="sec-label">Documentos de Enlace</div>
+      <table class="files-table">
+        <thead><tr><th>Titulo</th><th>Tipo</th><th>Fecha de Registro</th><th></th></tr></thead>
+        <tbody id="grid-enlaces"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div><!-- end layout -->
+</div><!-- end app-wrapper -->
+
+<div id="toast"></div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp }                              from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getFirestore, collection, addDoc,
+           deleteDoc, doc, onSnapshot, query,
+           orderBy }                                    from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+  // ── FIREBASE CONFIG ───────────────────────────────────────────────────────
+  let firebaseConfig = null;
+  try { firebaseConfig = JSON.parse(localStorage.getItem('brcim_firebase_config') || 'null'); } catch(e) {}
+
+  // ── SETUP SCREEN ──────────────────────────────────────────────────────────
+  function showSetup(errorMsg) {
+    document.getElementById('app-wrapper').style.display = 'none';
+    const setup = document.getElementById('setup-screen');
+    setup.style.display = 'flex';
+    if (errorMsg) document.getElementById('setup-error').textContent = errorMsg;
+    if (firebaseConfig) {
+      document.getElementById('cfg-apiKey').value        = firebaseConfig.apiKey        || '';
+      document.getElementById('cfg-authDomain').value    = firebaseConfig.authDomain    || '';
+      document.getElementById('cfg-projectId').value     = firebaseConfig.projectId     || '';
+      document.getElementById('cfg-appId').value         = firebaseConfig.appId         || '';
+    }
+  }
+
+  window.saveConfig = function() {
+    const cfg = {
+      apiKey:     document.getElementById('cfg-apiKey').value.trim(),
+      authDomain: document.getElementById('cfg-authDomain').value.trim(),
+      projectId:  document.getElementById('cfg-projectId').value.trim(),
+      appId:      document.getElementById('cfg-appId').value.trim(),
+    };
+    if (!cfg.apiKey || !cfg.projectId) {
+      document.getElementById('setup-error').textContent = 'Complete al menos API Key y Project ID.';
+      return;
+    }
+    localStorage.setItem('brcim_firebase_config', JSON.stringify(cfg));
+    location.reload();
+  };
+
+  window.clearConfig = function() {
+    if (confirm('Borrar configuracion Firebase?')) {
+      localStorage.removeItem('brcim_firebase_config');
+      location.reload();
+    }
+  };
+
+  if (!firebaseConfig || !firebaseConfig.apiKey) { showSetup(); return; }
+
+  // ── INIT FIREBASE ─────────────────────────────────────────────────────────
+  let app, fsdb;
+  try {
+    app  = initializeApp(firebaseConfig);
+    fsdb = getFirestore(app);
+  } catch(e) {
+    showSetup('Error al inicializar Firebase: ' + e.message);
+    return;
+  }
+
+  // ── STATE ─────────────────────────────────────────────────────────────────
+  const sections = ['documentos','ingresos','investigaciones','inteligencia','criminales','enlaces'];
+  const sectionLabels = {
+    documentos: 'Documentos', ingresos: 'Ingresos', investigaciones: 'Investigaciones',
+    inteligencia: 'Inteligencia', criminales: 'Criminales', enlaces: 'Enlaces'
+  };
+  const state = {};
+  sections.forEach(s => state[s] = []);
+
+  let pendingFile = null;
+  let activeTab   = 'file';
+
+  // ── TAB SWITCHER ──────────────────────────────────────────────────────────
+  window.switchTab = function(tab) {
+    activeTab = tab;
+    document.getElementById('tab-file').classList.toggle('active', tab === 'file');
+    document.getElementById('tab-link').classList.toggle('active', tab === 'link');
+    document.getElementById('panel-file').style.display = tab === 'file' ? '' : 'none';
+    document.getElementById('panel-link').style.display = tab === 'link' ? '' : 'none';
+  };
+
+  // ── FILE SELECTED ─────────────────────────────────────────────────────────
+  window.onFileSelected = function() {
+    const fi = document.getElementById('main-file');
+    if (fi.files[0]) {
+      pendingFile = fi.files[0];
+      document.getElementById('selected-filename').textContent = '+ ' + pendingFile.name;
+    }
+  };
+
+  // ── READ FILE AS BASE64 ───────────────────────────────────────────────────
+  function readAsBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload  = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
+  // ── SEND DOCUMENT ─────────────────────────────────────────────────────────
+  window.sendDocument = async function() {
+    const titulo  = document.getElementById('send-titulo').value.trim();
+    const destino = document.getElementById('send-destino').value;
+    if (!titulo)  { toast('Ingrese el titulo del documento.'); return; }
+    if (!destino) { toast('Seleccione una carpeta de destino.'); return; }
+
+    const btn = document.querySelector('.btn-send');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    try {
+      const now  = new Date();
+      const date = now.toLocaleDateString('es-CO', {day:'2-digit', month:'short', year:'numeric'})
+                 + '  ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
+      const ts = now.getTime();
+      let entry;
+
+      if (activeTab === 'link') {
+        const link = document.getElementById('send-link').value.trim();
+        if (!link) { toast('Ingrese el enlace del documento.'); return; }
+        if (!link.startsWith('http')) { toast('El enlace debe comenzar con http:// o https://'); return; }
+        entry = { section: destino, name: titulo, type: 'link', url: link, ext: 'LINK', date, ts };
+      } else {
+        if (!pendingFile) { toast('Seleccione un archivo para cargar.'); return; }
+        // Limite 900 KB para dejar margen al limite de 1 MB de Firestore por documento
+        if (pendingFile.size > 900 * 1024) {
+          toast('Archivo muy grande. Use un enlace externo (Google Drive, etc.) para archivos grandes.');
+          return;
+        }
+        const ext     = pendingFile.name.split('.').pop().toUpperCase();
+        const dataUrl = await readAsBase64(pendingFile);
+        entry = { section: destino, name: titulo, type: 'file', dataUrl, ext, date, ts, filename: pendingFile.name };
+      }
+
+      await addDoc(collection(fsdb, 'entries'), entry);
+
+      document.getElementById('send-titulo').value = '';
+      document.getElementById('send-destino').value = '';
+      document.getElementById('main-file').value = '';
+      document.getElementById('selected-filename').textContent = '';
+      document.getElementById('send-link').value = '';
+      pendingFile = null;
+      toast('Documento enviado a: ' + sectionLabels[destino]);
+    } catch(e) {
+      toast('Error: ' + e.message);
+      console.error(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enviar a Carpeta';
+    }
+  };
+
+  // ── OPEN ENTRY ────────────────────────────────────────────────────────────
+  window.openEntry = function(id) {
+    const all = sections.flatMap(s => state[s]);
+    const f   = all.find(e => e._id === id);
+    if (!f) return;
+    if (f.type === 'link') {
+      window.open(f.url, '_blank');
+    } else {
+      const a = document.createElement('a');
+      a.href     = f.dataUrl;
+      a.download = f.filename || f.name;
+      a.click();
+    }
+  };
+
+  // ── DELETE ────────────────────────────────────────────────────────────────
+  window.deleteEntry = async function(s, docId) {
+    if (!confirm('Eliminar este registro?')) return;
+    try {
+      await deleteDoc(doc(fsdb, 'entries', docId));
+    } catch(e) { toast('Error al eliminar: ' + e.message); }
+  };
+
+  // ── RENDER TABLE ──────────────────────────────────────────────────────────
+  function renderTable(s) {
+    const tbody   = document.getElementById('grid-' + s);
+    const countEl = document.getElementById('count-' + s);
+    const data    = state[s];
+    if (countEl) countEl.textContent = data.length + (data.length === 1 ? ' registro' : ' registros');
+    if (!data.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="4">Sin documentos registrados</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(f => {
+      const extBadge = f.type === 'link'
+        ? `<span class="td-link-badge">ENLACE</span>`
+        : `<span class="td-ext">${f.ext}</span>`;
+      const namePart = f.type === 'link'
+        ? `<span class="td-name">${f.name}</span> <a class="td-ext-link" href="${f.url}" target="_blank" onclick="event.stopPropagation()">↗ abrir</a>`
+        : `<span class="td-name">${f.name}</span>`;
+      return `
+        <tr onclick="openEntry('${f._id}')">
+          <td>${namePart}</td>
+          <td>${extBadge}</td>
+          <td class="td-date">${f.date}</td>
+          <td><button class="btn-del" onclick="event.stopPropagation(); deleteEntry('${s}','${f._id}')">Eliminar</button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderSummary() {
+    const tbody = document.getElementById('summary-table');
+    tbody.innerHTML = sections.map(s => `
+      <tr onclick="navigate('${s}')" style="cursor:pointer;">
+        <td class="td-name">${sectionLabels[s]}</td>
+        <td class="td-date">${state[s].length} ${state[s].length === 1 ? 'documento' : 'documentos'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── REALTIME LISTENER ─────────────────────────────────────────────────────
+  function startListener() {
+    const q = query(collection(fsdb, 'entries'), orderBy('ts', 'desc'));
+    onSnapshot(q, snap => {
+      sections.forEach(s => state[s] = []);
+      snap.forEach(d => {
+        const data = { ...d.data(), _id: d.id };
+        if (state[data.section]) state[data.section].push(data);
+      });
+      sections.forEach(s => renderTable(s));
+      renderSummary();
+    }, err => {
+      console.error('Firestore error:', err);
+      if (err.code === 'permission-denied' || err.code === 'unavailable') {
+        showSetup('Error de conexion Firebase: ' + err.message);
+      }
+    });
+  }
+
+  // ── NAVIGATION ────────────────────────────────────────────────────────────
+  window.navigate = function(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('aside nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  };
+
+  // ── TOAST ─────────────────────────────────────────────────────────────────
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3500);
+  }
+
+  // ── CLOCK ─────────────────────────────────────────────────────────────────
+  function tick() {
+    const now = new Date();
+    document.getElementById('live-clock').textContent =
+      now.toLocaleDateString('es-CO', {weekday:'short', day:'2-digit', month:'short', year:'numeric'}).toUpperCase()
+      + '   ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  }
+  setInterval(tick, 1000); tick();
+
+  // ── DRAG & DROP ───────────────────────────────────────────────────────────
+  const dz = document.getElementById('main-drop');
+  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+      pendingFile = e.dataTransfer.files[0];
+      document.getElementById('selected-filename').textContent = '+ ' + pendingFile.name;
+      switchTab('file');
+    }
+  });
+
+  // ── START ─────────────────────────────────────────────────────────────────
+  document.getElementById('app-wrapper').style.display = '';
+  startListener();
+</script>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen" style="display:none; position:fixed; inset:0; z-index:9999; background:var(--cream); align-items:center; justify-content:center; padding:24px;">
+  <div style="background:var(--white); border:1px solid var(--line); border-top:4px solid var(--navy); padding:40px 44px; max-width:520px; width:100%;">
+    <div style="font-size:9px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:8px;">Configuracion Inicial</div>
+    <div style="font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:700; color:var(--navy); margin-bottom:6px;">Conectar Firebase</div>
+    <div style="font-size:13px; color:var(--text-lt); margin-bottom:28px; line-height:1.6;">Ingrese las credenciales de su proyecto Firebase. Estos datos se guardan solo en su navegador.</div>
+
+    <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:20px;">
+      <div>
+        <div style="font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-lt); margin-bottom:5px;">API Key</div>
+        <input id="cfg-apiKey" class="f-input" style="width:100%;" placeholder="AIzaSy...">
+      </div>
+      <div>
+        <div style="font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-lt); margin-bottom:5px;">Auth Domain</div>
+        <input id="cfg-authDomain" class="f-input" style="width:100%;" placeholder="mi-proyecto.firebaseapp.com">
+      </div>
+      <div>
+        <div style="font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-lt); margin-bottom:5px;">Project ID</div>
+        <input id="cfg-projectId" class="f-input" style="width:100%;" placeholder="mi-proyecto">
+      </div>
+      <div>
+        <div style="font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text-lt); margin-bottom:5px;">App ID</div>
+        <input id="cfg-appId" class="f-input" style="width:100%;" placeholder="1:123456789:web:abc123">
+      </div>
+    </div>
+
+    <div id="setup-error" style="font-size:12px; color:var(--red); min-height:18px; margin-bottom:14px; font-weight:600;"></div>
+
+    <div style="display:flex; gap:12px; align-items:center;">
+      <button class="btn-send" onclick="saveConfig()">Guardar y Conectar</button>
+      <button onclick="clearConfig()" style="font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-lt); background:none; border:none; cursor:pointer; padding:4px 8px;">Borrar config</button>
+    </div>
+
+    <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--line); font-size:11px; color:var(--text-lt); line-height:1.8;">
+      <strong style="color:var(--navy);">Como obtener estas credenciales:</strong><br>
+      1. Vaya a <strong>console.firebase.google.com</strong><br>
+      2. Su proyecto &rarr; clic en el icono Web <code style="background:var(--cream2);padding:1px 5px;">&lt;/&gt;</code><br>
+      3. Copie los valores del objeto <code style="background:var(--cream2);padding:1px 5px;">firebaseConfig</code><br>
+      4. Active <strong>Firestore Database</strong> en modo prueba
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
